@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>FELFEL — فلفل</title>
+  <style>
+    :root {
+      --paper: #f4e8ce;
+      --paper-dark: #e5d2ad;
+      --cream: #fffaf0;
+      --ink: #1b1410;
+      --ink-soft: #594537;
+      --gold: #f6b22e;
+      --flame: #e45708;
+      --border: 3px solid #1b1410;
+      --shadow: 4px 4px 0px #1b1410;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(27, 20, 16, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(27, 20, 16, 0.05) 1px, transparent 0),
+        linear-gradient(180deg, #f8efe0 0%, #e4d1ab 100%);
+      background-size: 16px 16px, 29px 29px, 100% 100%;
+      background-position: 0 0, 11px 17px, 0 0;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "Noto Kufi Arabic", sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    /* شاشة البداية وتسجيل الدخول */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background:
+        radial-gradient(rgba(27, 20, 16, 0.08) 1px, transparent 0),
+        linear-gradient(180deg, #f8efe0 0%, #e4d1ab 100%);
+      background-size: 18px 18px, 100% 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .gate-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--cream);
+      border: var(--border);
+      box-shadow: 6px 6px 0 var(--ink);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .splash-badge {
+      background: var(--gold);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.76rem;
+      font-weight: 900;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100dvh;
+      position: relative;
+    }
+
+    .sidebar {
+      width: 270px;
+      max-width: 85vw;
+      background: var(--cream);
+      border-left: var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      transform: translateX(100%);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 50;
+      overflow-y: auto;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(27, 20, 16, 0.42);
+      z-index: 40;
+    }
+
+    .backdrop.open {
+      display: block;
+    }
+
+    @media (min-width: 920px) {
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        transform: none;
+        flex-shrink: 0;
+      }
+      .backdrop, #openMenuBtn, #closeMenuBtn {
+        display: none !important;
+      }
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row-gap {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .full-width {
+      width: 100%;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn, .nav-btn, .icon-btn, .mini-btn, .act-btn {
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      color: var(--ink);
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .btn:active, .nav-btn:active, .icon-btn:active, .mini-btn:active, .act-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .nav-btn {
+      background: var(--paper-dark);
+      border-radius: 11px;
+      padding: 8px 6px;
+      font-size: 0.78rem;
+    }
+
+    .nav-btn.active {
+      background: var(--gold);
+    }
+
+    .btn {
+      background: var(--gold);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+    }
+
+    .btn-send {
+      background: var(--flame);
+      color: #fffdf9;
+      padding: 0 14px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--cream);
+      border-radius: 12px;
+      min-width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.98rem;
+    }
+
+    .act-btn {
+      background: var(--cream);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .act-btn.active {
+      background: var(--gold);
+    }
+
+    .mini-btn {
+      background: var(--cream);
+      border-width: 1.5px;
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+    }
+
+    .conv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .conv-item {
+      background: var(--paper);
+      border: 2px solid rgba(27, 20, 16, 0.35);
+      border-radius: 10px;
+      padding: 7px 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+
+    .conv-item.active {
+      background: var(--gold);
+      border-color: var(--ink);
+      font-weight: 800;
+    }
+
+    .conv-title {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 100dvh;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--cream);
+      border-bottom: var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .top-bar h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+
+    .vintage-tag {
+      background: var(--paper-dark);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .panel {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 10px;
+      gap: 10px;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    .chat-arena {
+      position: relative;
+      flex: 1;
+      min-height: 64dvh;
+      background: var(--cream);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .action-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--paper-dark);
+      border-bottom: 2px solid var(--ink);
+      z-index: 12;
+    }
+
+    .score-pill {
+      margin-right: auto;
+      background: var(--gold);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .chat-feed {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      overflow-y: auto;
+      z-index: 3;
+      cursor: crosshair;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 92%;
+      cursor: auto;
+      gap: 6px;
+    }
+
+    .msg-row.user {
+      align-self: flex-start;
+    }
+
+    .msg-row.assistant {
+      align-self: flex-end;
+    }
+
+    .msg-bubble {
+      background: rgba(255, 250, 240, 0.96);
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 15px;
+      padding: 9px 12px;
+      word-break: break-word;
+      font-size: 0.91rem;
+    }
+
+    .msg-row.user .msg-bubble {
+      background: var(--gold);
+    }
+
+    /* بلوك الكود داخل الرسائل */
+    .code-box {
+      background: #18120e;
+      color: #fffdf9;
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 12px;
+      overflow: hidden;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .code-header {
+      background: #2b2019;
+      padding: 5px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid var(--ink);
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .code-body {
+      margin: 0;
+      padding: 10px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      white-space: pre;
+    }
+
+    .preview-frame {
+      width: 100%;
+      min-height: 170px;
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      margin-top: 6px;
+    }
+
+    .roaming-felfel {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+      touch-action: none;
+      transform-origin: center bottom;
+      will-change: transform;
+    }
+
+    .roaming-felfel.hidden-felfel {
+      display: none !important;
+    }
+
+    .speech-bubble {
+      background: #fffdf9;
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 14px;
+      padding: 4px 10px;
+      max-width: 190px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 4px;
+      text-align: center;
+      position: relative;
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .speech-bubble.empty {
+      display: none;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8px 7px 0 7px;
+      border-style: solid;
+      border-color: var(--ink) transparent transparent transparent;
+    }
+
+    .felfel-sprite {
+      width: 114px;
+      height: 104px;
+      cursor: grab;
+      display: block;
+    }
+
+    .felfel-sprite:active {
+      cursor: grabbing;
+    }
+
+    .toon-ball {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 38px;
+      height: 38px;
+      z-index: 10;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      will-change: transform;
+    }
+
+    .toon-ball.hidden-ball {
+      display: none !important;
+    }
+
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      background: var(--cream);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 7px;
+      position: sticky;
+      bottom: 6px;
+      z-index: 15;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 7px 9px;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    #msgInput {
+      border: none;
+      background: transparent;
+      resize: none;
+      max-height: 120px;
+      padding: 5px 4px;
+    }
+
+    #msgInput:focus {
+      outline: none;
+    }
+
+    .card {
+      background: var(--cream);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card h2, .card h3 {
+      margin: 0;
+      font-size: 1.04rem;
+    }
+
+    .muted {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+    }
+
+    .status {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--flame);
+      min-height: 18px;
+    }
+
+    .out-box {
+      margin: 0;
+      background: #1b1410;
+      color: #fffdf9;
+      border: 2.5px solid var(--ink);
+      border-radius: 11px;
+      padding: 9px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      direction: ltr;
+      text-align: left;
+      font-size: 0.82rem;
+    }
+
+    .mem-item {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .img-card {
+      background: var(--cream);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 12px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .img-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <!-- شاشة البداية وتسجيل الدخول -->
+  <div class="gate-overlay" id="gateOverlay">
+    <div class="gate-card" id="splashView">
+      <span class="splash-badge">1929 CLASSIC TOON</span>
+      <svg width="110" height="96" viewBox="0 0 260 225" aria-hidden="true">
+        <path d="M88 46 C62 16, 46 28, 62 54 C69 64, 82 62, 92 56 Z" fill="#e45708" stroke="#1b1410" stroke-width="4" />
+        <path d="M172 46 C198 16, 214 28, 198 54 C191 64, 178 62, 168 56 Z" fill="#e45708" stroke="#1b1410" stroke-width="4" />
+        <ellipse cx="130" cy="84" rx="52" ry="42" fill="#fffdf9" stroke="#1b1410" stroke-width="4.5" />
+        <ellipse cx="112" cy="75" rx="11" ry="15" fill="#fffdf9" stroke="#1b1410" stroke-width="3.5" />
+        <ellipse cx="148" cy="75" rx="11" ry="15" fill="#fffdf9" stroke="#1b1410" stroke-width="3.5" />
+        <circle cx="113" cy="76" r="6" fill="#1b1410" />
+        <circle cx="149" cy="76" r="6" fill="#1b1410" />
+        <ellipse cx="130" cy="87" rx="7.5" ry="5.5" fill="#f6b22e" stroke="#1b1410" stroke-width="3" />
+        <path d="M108 100 Q130 118 152 100" fill="none" stroke="#1b1410" stroke-width="4.5" stroke-linecap="round" />
+        <rect x="88" y="128" width="84" height="58" rx="26" fill="#f6b22e" stroke="#1b1410" stroke-width="4.5" />
+        <path d="M90 156 Q130 168 170 156 L166 182 Q130 192 94 182 Z" fill="#1b1410" />
+      </svg>
+      <h2 style="margin:0;">FELFEL</h2>
+      <p class="muted"></p>
+      <button type="button" class="btn full-width" id="enterLoginBtn">دخول</button>
+    </div>
+
+    <div class="gate-card" id="loginView" style="display:none;">
+      <span class="splash-badge">تسجيل الدخول</span>
+      <h2 style="margin:0;">أهلاً بك مع فلفل</h2>
+      <p class="muted">اكتب اسمك أو لقبك للبدء</p>
+      <form id="loginForm" class="stack full-width">
+        <input type="text" id="usernameInput" placeholder="مثال: احمد أو LEO" required />
+        <button type="submit" class="btn full-width">ابدأ الآن</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="row-between">
+        <div>
+          <strong>FELFEL</strong>
+          <div class="muted" id="sidebarUserLabel">فلفل • </div>
+        </div>
+        <button type="button" class="icon-btn" id="closeMenuBtn">✕</button>
+      </div>
+
+      <button type="button" class="btn full-width" id="newChatBtn">+ محادثة جديدة</button>
+
+      <div class="nav-grid">
+        <button type="button" class="nav-btn active" data-panel="chatPanel">💬 المحادثة</button>
+        <button type="button" class="nav-btn" data-panel="studioPanel">🎨 الصور قريباً</button>
+        <button type="button" class="nav-btn" data-panel="memoryPanel">🧠 الذاكرة</button>
+        <button type="button" class="nav-btn" data-panel="labPanel">🧪 المختبر</button>
+        <button type="button" class="nav-btn" data-panel="settingsPanel">⚙️ الإعدادات</button>
+      </div>
+
+      <input type="search" id="convSearch" placeholder="ابحث في المحادثات..." />
+      <div class="conv-list" id="convList"></div>
+    </aside>
+
+    <div class="backdrop" id="backdrop"></div>
+
+    <main class="main-stage">
+      <header class="top-bar">
+        <div class="row-gap">
+          <button type="button" class="icon-btn" id="openMenuBtn">☰</button>
+          <h1>FELFEL</h1>
+          <span class="vintage-tag">1929 TOON</span>
+        </div>
+        <span class="vintage-tag" id="headerUserTag"></span>
+      </header>
+
+      <section class="panel active" id="chatPanel">
+        <div class="chat-arena" id="chatArena">
+          <div class="action-strip">
+            <button type="button" class="act-btn" data-anim="wave">👋 </button>
+            <button type="button" class="act-btn" data-anim="punch">🥊 </button>
+            <button type="button" class="act-btn" data-anim="run">🏃 </button>
+            <button type="button" class="act-btn" data-anim="jump">🦘 قفز</button>
+            <button type="button" class="act-btn" data-anim="dance">💃 </button>
+            <button type="button" class="act-btn" data-anim="think">🤔 </button>
+            <button type="button" class="act-btn" id="tagGameBtn">🎯 مطاردة</button>
+            <button type="button" class="act-btn" id="callBallBtn">⚽ شوط</button>
+            <button type="button" class="act-btn active" id="toggleFelfelBtn">👁️ إخفاء فلفل</button>
+            <span class="score-pill" id="scorePill">النقاط: 0</span>
+          </div>
+
+          <div class="chat-feed" id="chatFeed"></div>
+
+          <svg id="toonBall" class="toon-ball" viewBox="0 0 60 60" role="button" aria-label="كورة">
+            <ellipse cx="30" cy="55" rx="16" ry="4" fill="#1b1410" opacity="0.22" />
+            <circle cx="30" cy="28" r="22" fill="#fffdf9" stroke="#1b1410" stroke-width="3.5" />
+            <polygon points="30,15 39,22 36,33 24,33 21,22" fill="#1b1410" />
+            <path d="M30,15 L30,6 M39,22 L49,19 M36,33 L44,43 M24,33 L16,43 M21,22 L11,19" stroke="#1b1410" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+
+          <div class="roaming-felfel" id="roamingFelfel">
+            <div class="speech-bubble" id="felfelBubble">جاهز!</div>
+            <svg id="felfelSprite" class="felfel-sprite" viewBox="0 0 260 225" role="img" aria-label="فلفل">
+              <ellipse id="fShadow" cx="130" cy="208" rx="46" ry="8" fill="#1b1410" opacity="0.24" />
+
+              <g id="fArmLGroup">
+                <path id="fArmL" d="M90 124 C56 126, 36 144, 42 166" fill="none" stroke="#1b1410" stroke-width="8.5" stroke-linecap="round" />
+                <g id="fGloveLGroup" transform="translate(42, 168)">
+                  <circle cx="0" cy="0" r="13" fill="#fffdf9" stroke="#1b1410" stroke-width="3.5" />
+                  <path d="M-9 -6 C-14 -9, -15 -2, -10 2" fill="none" stroke="#1b1410" stroke-width="2.6" stroke-linecap="round" />
+                  <path d="M-3 -12 C-4 -17, 2 -17, 2 -12" fill="none" stroke="#1b1410" stroke-width="2.4" stroke-linecap="round" />
+                  <path d="M4 -11 C6 -16, 11 -14, 9 -9" fill="none" stroke="#1b1410" stroke-width="2.4" stroke-linecap="round" />
+                </g>
+              </g>
+
+              <g id="fArmRGroup">
+                <path id="fArmR" d="M170 124 C204 126, 224 144, 218 166" fill="none" stroke="#1b1410" stroke-width="8.5" stroke-linecap="round" />
+                <g id="fGloveRGroup" transform="translate(218, 168)">
+                  <circle cx="0" cy="0" r="13" fill="#fffdf9" stroke="#1b1410" stroke-width="3.5" />
+                  <path d="M9 -6 C14 -9, 15 -2, 10 2" fill="none" stroke="#1b1410" stroke-width="2.6" stroke-linecap="round" />
+                  <path d="M3 -12 C4 -17, -2 -17, -2 -12" fill="none" stroke="#1b1410" stroke-width="2.4" stroke-linecap="round" />
+                  <path d="M-4 -11 C-6 -16, -11 -14, -9 -9" fill="none" stroke="#1b1410" stroke-width="2.4" stroke-linecap="round" />
+                </g>
+              </g>
+
+              <g id="fLegLGroup">
+                <path id="fLegL" d="M108 158 C104 176, 94 190, 86 202" fill="none" stroke="#1b1410" stroke-width="9" stroke-linecap="round" />
+                <g id="fShoeLGroup" transform="translate(80, 204)">
+                  <path d="M-18 -5 C-20 -11, 6 -12, 16 -4 C20 0, 18 6, 10 6 L-16 6 C-21 6, -21 -1, -18 -5 Z" fill="#e45708" stroke="#1b1410" stroke-width="3.5" />
+                  <path d="M-16 4 L14 4" stroke="#fffdf9" stroke-width="2.5" stroke-linecap="round" />
+                  <path d="M-2 -7 L2 -2 M4 -7 L7 -2" stroke="#fffdf9" stroke-width="2.2" stroke-linecap="round" />
+                </g>
+              </g>
+
+              <g id="fLegRGroup">
+                <path id="fLegR" d="M152 158 C156 176, 166 190, 174 202" fill="none" stroke="#1b1410" stroke-width="9" stroke-linecap="round" />
+                <g id="fShoeRGroup" transform="translate(180, 204)">
+                  <path d="M-10 -4 C0 -12, 20 -11, 18 -5 C21 -1, 21 6, 16 6 L-10 6 C-18 6, -20 0, -10 -4 Z" fill="#e45708" stroke="#1b1410" stroke-width="3.5" />
+                  <path d="M-14 4 L16 4" stroke="#fffdf9" stroke-width="2.5" stroke-linecap="round" />
+                  <path d="M-7 -2 L-4 -7 M-2 -2 L2 -7" stroke="#fffdf9" stroke-width="2.2" stroke-linecap="round" />
+                </g>
+              </g>
+
+              <g id="fBody">
+                <rect x="88" y="106" width="84" height="58" rx="28" fill="#f6b22e" stroke="#1b1410" stroke-width="4" />
+                <path d="M98 112 C116 116, 144 116, 162 112" fill="none" stroke="#fffdf9" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+                <path d="M90 134 Q130 146 170 134 L166 160 Q130 170 94 160 Z" fill="#1b1410" />
+                <path d="M104 136 L108 112 M156 136 L152 112" stroke="#1b1410" stroke-width="4.5" stroke-linecap="round" />
+                <circle cx="108" cy="112" r="4" fill="#fffdf9" stroke="#1b1410" stroke-width="2" />
+                <circle cx="152" cy="112" r="4" fill="#fffdf9" stroke="#1b1410" stroke-width="2" />
+                <rect x="120" y="133" width="20" height="12" rx="3" fill="#f6b22e" stroke="#1b1410" stroke-width="2.5" />
+              </g>
+
+              <g id="fHead">
+                <path d="M88 46 C62 16, 46 28, 62 54 C69 64, 82 62, 92 56 Z" fill="#e45708" stroke="#1b1410" stroke-width="3.8" stroke-linejoin="round" />
+                <path d="M172 46 C198 16, 214 28, 198 54 C191 64, 178 62, 168 56 Z" fill="#e45708" stroke="#1b1410" stroke-width="3.8" stroke-linejoin="round" />
+                <path d="M122 36 C120 20, 130 18, 130 34 C132 18, 141 20, 138 36 Z" fill="#f6b22e" stroke="#1b1410" stroke-width="3.2" stroke-linejoin="round" />
+
+                <ellipse cx="130" cy="76" rx="50" ry="40" fill="#fffdf9" stroke="#1b1410" stroke-width="4" />
+                <path d="M90 98 C108 112, 152 112, 170 98" fill="none" stroke="#e5d2ad" stroke-width="5" stroke-linecap="round" />
+
+                <path id="fBrowL" d="M98 52 Q110 46 121 52" fill="none" stroke="#1b1410" stroke-width="3.5" stroke-linecap="round" />
+                <path id="fBrowR" d="M139 52 Q150 46 162 52" fill="none" stroke="#1b1410" stroke-width="3.5" stroke-linecap="round" />
+
+                <ellipse id="fEyeL" cx="112" cy="67" rx="11.5" ry="15" fill="#fffdf9" stroke="#1b1410" stroke-width="3.5" />
+                <ellipse id="fEyeR" cx="148" cy="67" rx="11.5" ry="15" fill="#fffdf9" stroke="#1b1410" stroke-width="3.5" />
+                <circle id="fPupilL" cx="113" cy="68" r="6" fill="#1b1410" />
+                <circle id="fPupilR" cx="149" cy="68" r="6" fill="#1b1410" />
+                <circle cx="110.5" cy="65" r="2.2" fill="#fffdf9" />
+                <circle cx="146.5" cy="65" r="2.2" fill="#fffdf9" />
+
+                <ellipse cx="130" cy="78" rx="7.5" ry="5.5" fill="#f6b22e" stroke="#1b1410" stroke-width="3" />
+                <path id="fMouth" d="M108 90 Q130 107 152 90" fill="none" stroke="#1b1410" stroke-width="4" stroke-linecap="round" />
+                <path id="fTongue" d="M122 98 Q130 106 138 98 Z" fill="#e45708" stroke="#1b1410" stroke-width="2" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <form class="composer" id="chatForm">
+          <button type="button" class="icon-btn" id="speakBtn" title=""></button>
+          <textarea id="msgInput" rows="1" placeholder="اكتب رسالتك أو كودك لفلفل..." required></textarea>
+          <button type="submit" class="btn btn-send">إرسال</button>
+        </form>
+      </section>
+
+      <section class="panel" id="studioPanel">
+        <div class="card">
+          <h2>🎨 قريباً الصور</h2>
+          <form id="imgForm" class="stack">
+            <textarea id="imgPrompt" rows="2" placeholder="اكتب وصف الصورة..." required></textarea>
+            <button type="submit" class="btn">توليد الصورة</button>
+          </form>
+          <div class="status" id="imgStatus"></div>
+        </div>
+        <div class="gallery" id="imgGallery"></div>
+      </section>
+
+      <section class="panel" id="memoryPanel">
+        <div class="card">
+          <h2>🧠 ذاكرة فلفل</h2>
+          <form id="memForm" class="stack">
+            <input type="text" id="memInput" placeholder="اكتب معلومة لحفظها..." required />
+            <button type="submit" class="btn">حفظ في الذاكرة</button>
+          </form>
+        </div>
+        <div class="card" id="memList"></div>
+      </section>
+
+      <section class="panel" id="labPanel">
+        <div class="card">
+          <h2>🧪 مختبر JavaScript</h2>
+          <textarea id="jsInput" rows="6" dir="ltr" style="text-align:left;">console.log("فلفل شغال!");</textarea>
+          <button type="button" class="btn" id="runJsBtn">تشغيل الكود</button>
+        </div>
+        <div class="card">
+          <h3>النتيجة</h3>
+          <pre class="out-box" id="jsOutput">لا توجد مخرجات بعد.</pre>
+        </div>
+      </section>
+
+      <section class="panel" id="settingsPanel">
+        <div class="card">
+          <h2>⚙️ إعدادات فلفل</h2>
+          <p class="muted"><code></code> </p>
+          <div class="muted"> <strong id="cfgChatModel"></strong></div>
+          <div class="muted"> <strong id="cfgImgProvider"></strong>   <strong id="cfgImgModel"></strong></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ضع المفاتيح والنماذج هنا مباشرة داخل الكود
+    // imageProvider يمكن أن يكون: 'huggingface' أو 'gemini'
+    const API_CONFIG = {
+      chatApiKey: 'AQ.Ab8RN6J7GPRMhXnNrl1EWqEZQ38m4QePUf8R2IPzZ5xmheFuxw',
+      chatModel: 'gemini-3.5-flash-lite',
+      imageProvider: 'huggingface',
+      imageApiKey: 'AQ.Ab8RN6J7GPRMhXnNrl1EWqEZQ38m4QePUf8R2IPzZ5xmheFuxw',
+      imageModel: 'black-forest-labs/FLUX.1-dev',
+      imageEndpoint: 'https://router.huggingface.co/hf-inference/models/'
+    };
+
+    (function () {
+      const STORAGE_KEY = 'felfel_pro_v4';
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      const initialState = {
+        userName: '',
+        felfelVisible: true,
+        activeId: 'c1',
+        conversations: [
+          {
+            id: 'c1',
+            title: 'دردشة مع فلفل',
+            messages: [
+              { role: 'assistant', text: 'أهلاً بيك! أنا فلفل، اسألني أو اكتب كود وأنا هعرضه وأنسخه لك.' }
+            ]
+          }
+        ],
+        memories: [],
+        images: []
+      };
+
+      let state = clone(initialState);
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state = { ...clone(initialState), ...JSON.parse(saved) };
+        }
+      } catch (_) {}
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      document.getElementById('cfgChatModel').textContent = API_CONFIG.chatModel;
+      document.getElementById('cfgImgProvider').textContent = API_CONFIG.imageProvider;
+      document.getElementById('cfgImgModel').textContent = API_CONFIG.imageModel;
+
+      // شاشة البداية وتسجيل الدخول
+      const gateOverlay = document.getElementById('gateOverlay');
+      const splashView = document.getElementById('splashView');
+      const loginView = document.getElementById('loginView');
+      const headerUserTag = document.getElementById('headerUserTag');
+      const sidebarUserLabel = document.getElementById('sidebarUserLabel');
+
+      function applyUserUI() {
+        const name = (state.userName || '').trim();
+        if (name) {
+          headerUserTag.textContent = name;
+          sidebarUserLabel.textContent = `${name} • صنع احمد بلال`;
+          gateOverlay.classList.add('hidden');
+        } else {
+          headerUserTag.textContent = '';
+          gateOverlay.classList.remove('hidden');
+          splashView.style.display = 'flex';
+          loginView.style.display = 'none';
+        }
+      }
+
+      document.getElementById('enterLoginBtn').addEventListener('click', () => {
+        splashView.style.display = 'none';
+        loginView.style.display = 'flex';
+        document.getElementById('usernameInput').focus();
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('usernameInput').value.trim();
+        if (!val) return;
+        state.userName = val;
+        persist();
+        applyUserUI();
+        setShortBubble(`أهلاً ${val}!`);
+      });
+
+      applyUserUI();
+
+      // إخفاء / إظهار فلفل
+      const roaming = document.getElementById('roamingFelfel');
+      const ballEl = document.getElementById('toonBall');
+      const toggleFelfelBtn = document.getElementById('toggleFelfelBtn');
+
+      function syncFelfelVisibility() {
+        roaming.classList.toggle('hidden-felfel', !state.felfelVisible);
+        ballEl.classList.toggle('hidden-ball', !state.felfelVisible);
+        toggleFelfelBtn.textContent = state.felfelVisible ? '👁️ إخفاء فلفل' : '👁️ إظهار فلفل';
+        toggleFelfelBtn.classList.toggle('active', state.felfelVisible);
+      }
+
+      toggleFelfelBtn.addEventListener('click', () => {
+        state.felfelVisible = !state.felfelVisible;
+        persist();
+        syncFelfelVisibility();
+      });
+
+      syncFelfelVisibility();
+
+      // محرك الحركة الاحترافي بالـ lerp والارتداد المرني
+      const arena = document.getElementById('chatArena');
+      const feed = document.getElementById('chatFeed');
+      const bubble = document.getElementById('felfelBubble');
+      const sprite = document.getElementById('felfelSprite');
+      const fShadow = document.getElementById('fShadow');
+      const fBody = document.getElementById('fBody');
+      const fHead = document.getElementById('fHead');
+      const fArmL = document.getElementById('fArmL');
+      const fGloveLGroup = document.getElementById('fGloveLGroup');
+      const fArmR = document.getElementById('fArmR');
+      const fGloveRGroup = document.getElementById('fGloveRGroup');
+      const fLegL = document.getElementById('fLegL');
+      const fShoeLGroup = document.getElementById('fShoeLGroup');
+      const fLegR = document.getElementById('fLegR');
+      const fShoeRGroup = document.getElementById('fShoeRGroup');
+      const fEyeL = document.getElementById('fEyeL');
+      const fEyeR = document.getElementById('fEyeR');
+      const fPupilL = document.getElementById('fPupilL');
+      const fPupilR = document.getElementById('fPupilR');
+      const fBrowL = document.getElementById('fBrowL');
+      const fBrowR = document.getElementById('fBrowR');
+      const fMouth = document.getElementById('fMouth');
+      const scorePill = document.getElementById('scorePill');
+
+      let animState = 'idle'; // idle | talk | wave | punch | kick | run | jump | dance | think | seek | chaseBall | drag
+      let animEndsAt = 0;
+      let bubbleEndsAt = 0;
+      let tagMode = false;
+      let draggingFelfel = false;
+      let dragOffsetX = 0;
+      let dragOffsetY = 0;
+      let score = 0;
+
+      let posX = 20;
+      let posY = 200;
+      let renderX = 20;
+      let renderY = 200;
+      let targetX = null;
+      let targetY = null;
+      let velX = 2.5;
+      let velY = 1.8;
+      let facingDir = 1;
+      let squashX = 1;
+      let squashY = 1;
+      let blinkAt = performance.now() + 2000;
+      let blinkEnd = 0;
+
+      let ballX = 160;
+      let ballY = 240;
+      let ballVx = 2.0;
+      let ballVy = -1.5;
+      let ballAngle = 0;
+      let draggingBall = false;
+      let ballDragOffsetX = 0;
+      let ballDragOffsetY = 0;
+      let kickCooldown = 0;
+
+      function setShortBubble(text, duration = 2200) {
+        const clean = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!clean || clean.length > 70 || clean.includes('```')) {
+          bubble.textContent = '';
+          bubble.classList.add('empty');
+          return;
+        }
+        bubble.textContent = clean;
+        bubble.classList.remove('empty');
+        bubbleEndsAt = performance.now() + duration;
+      }
+
+      function getBounds() {
+        const w = arena.clientWidth || 520;
+        const h = arena.clientHeight || 440;
+        const bw = roaming.offsetWidth || 116;
+        const bh = roaming.offsetHeight || 124;
+        return {
+          minX: 10,
+          maxX: Math.max(12, w - bw - 12),
+          minY: 50,
+          maxY: Math.max(60, h - bh - 12),
+          arenaW: w,
+          arenaH: h
+        };
+      }
+
+      function setAnim(nextAnim, duration = 2200, shortText = '') {
+        if (nextAnim !== 'seek') {
+          targetX = null;
+          targetY = null;
+        }
+        animState = nextAnim;
+        animEndsAt = duration > 0 ? performance.now() + duration : 0;
+        if (nextAnim === 'jump' || nextAnim === 'kick') {
+          squashX = 0.88;
+          squashY = 1.14;
+        } else if (nextAnim === 'punch') {
+          squashX = 1.1;
+          squashY = 0.92;
+        }
+        if (shortText) {
+          setShortBubble(shortText, Math.max(1600, duration));
+        }
+      }
+
+      function runToPoint(clientX, clientY) {
+        if (draggingFelfel || !state.felfelVisible) return;
+        const rect = arena.getBoundingClientRect();
+        const bw = roaming.offsetWidth || 116;
+        const bh = roaming.offsetHeight || 124;
+        const b = getBounds();
+
+        const rawX = clientX - rect.left - bw * 0.5;
+        const rawY = clientY - rect.top - bh * 0.75;
+
+        targetX = Math.max(b.minX, Math.min(b.maxX, rawX));
+        targetY = Math.max(b.minY, Math.min(b.maxY, rawY));
+        facingDir = targetX >= posX ? 1 : -1;
+        animState = 'seek';
+        animEndsAt = 0;
+        setShortBubble('جاي أجري!', 1500);
+      }
+
+      feed.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.msg-row') || e.target.closest('.roaming-felfel') || e.target.closest('.toon-ball') || e.target.closest('.code-box')) return;
+        runToPoint(e.clientX, e.clientY);
+      });
+
+      roaming.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        draggingFelfel = true;
+        targetX = null;
+        targetY = null;
+        animState = 'drag';
+        animEndsAt = 0;
+        squashX = 0.92;
+        squashY = 1.09;
+        const rect = roaming.getBoundingClientRect();
+        dragOffsetX = e.clientX - rect.left;
+        dragOffsetY = e.clientY - rect.top;
+        roaming.setPointerCapture(e.pointerId);
+        setShortBubble('حركني براحتك!', 1600);
+      });
+
+      roaming.addEventListener('pointermove', (e) => {
+        if (!draggingFelfel) return;
+        const arenaRect = arena.getBoundingClientRect();
+        const b = getBounds();
+        posX = Math.max(b.minX, Math.min(b.maxX, e.clientX - arenaRect.left - dragOffsetX));
+        posY = Math.max(b.minY, Math.min(b.maxY, e.clientY - arenaRect.top - dragOffsetY));
+      });
+
+      function finishDragFelfel(e) {
+        if (!draggingFelfel) return;
+        draggingFelfel = false;
+        squashX = 1.12;
+        squashY = 0.88;
+        try { roaming.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (tagMode) {
+          score += 1;
+          scorePill.textContent = `النقاط: ${score}`;
+          animState = 'run';
+          setShortBubble(`نقطة (${score})!`, 1400);
+        } else {
+          setAnim('wave', 1300, 'تمام!');
+        }
+      }
+
+      roaming.addEventListener('pointerup', finishDragFelfel);
+      roaming.addEventListener('pointercancel', finishDragFelfel);
+
+      ballEl.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        draggingBall = true;
+        const rect = ballEl.getBoundingClientRect();
+        ballDragOffsetX = e.clientX - rect.left;
+        ballDragOffsetY = e.clientY - rect.top;
+        ballVx = 0;
+        ballVy = 0;
+        ballEl.setPointerCapture(e.pointerId);
+        animState = 'chaseBall';
+        animEndsAt = 0;
+        setShortBubble('هات الكورة!', 1400);
+      });
+
+      ballEl.addEventListener('pointermove', (e) => {
+        if (!draggingBall) return;
+        const arenaRect = arena.getBoundingClientRect();
+        const b = getBounds();
+        ballX = Math.max(10, Math.min(b.arenaW - 48, e.clientX - arenaRect.left - ballDragOffsetX));
+        ballY = Math.max(52, Math.min(b.arenaH - 48, e.clientY - arenaRect.top - ballDragOffsetY));
+      });
+
+      function finishDragBall(e) {
+        if (!draggingBall) return;
+        draggingBall = false;
+        try { ballEl.releasePointerCapture(e.pointerId); } catch (_) {}
+        animState = 'chaseBall';
+        animEndsAt = 0;
+      }
+
+      ballEl.addEventListener('pointerup', finishDragBall);
+      ballEl.addEventListener('pointercancel', finishDragBall);
+
+      document.getElementById('callBallBtn').addEventListener('click', () => {
+        if (!state.felfelVisible) return;
+        animState = 'chaseBall';
+        animEndsAt = 0;
+        setShortBubble('رايح أشوطها!', 1400);
+      });
+
+      function loop(now) {
+        const b = getBounds();
+
+        if (bubbleEndsAt > 0 && now > bubbleEndsAt) {
+          bubble.textContent = '';
+          bubble.classList.add('empty');
+          bubbleEndsAt = 0;
+        }
+
+        if (!draggingFelfel && animEndsAt > 0 && now > animEndsAt) {
+          animState = tagMode ? 'run' : 'idle';
+          animEndsAt = 0;
+        }
+
+        if (now >= blinkAt) {
+          blinkEnd = now + 130;
+          blinkAt = now + 2200 + ((now % 1600) | 0);
+        }
+
+        if (!draggingBall) {
+          ballX += ballVx;
+          ballY += ballVy;
+          ballVx *= 0.992;
+          ballVy *= 0.992;
+          ballAngle += (ballVx + ballVy) * 2.2;
+
+          if (ballX <= 10) { ballX = 10; ballVx = Math.abs(ballVx) * 0.85; }
+          if (ballX >= b.arenaW - 48) { ballX = b.arenaW - 48; ballVx = -Math.abs(ballVx) * 0.85; }
+          if (ballY <= 52) { ballY = 52; ballVy = Math.abs(ballVy) * 0.85; }
+          if (ballY >= b.arenaH - 48) { ballY = b.arenaH - 48; ballVy = -Math.abs(ballVy) * 0.85; }
+        }
+
+        let movingLegs = false;
+
+        if (!draggingFelfel && state.felfelVisible) {
+          if (animState === 'chaseBall') {
+            const dx = (ballX + 19) - (posX + 57);
+            const dy = (ballY + 19) - (posY + 84);
+            const dist = Math.hypot(dx, dy);
+            if (dist > 28) {
+              const spd = 4.9;
+              posX += (dx / dist) * spd;
+              posY += (dy / dist) * spd;
+              facingDir = dx >= 0 ? 1 : -1;
+              movingLegs = true;
+            } else if (now > kickCooldown) {
+              kickCooldown = now + 650;
+              const dir = dx >= 0 ? 1 : -1;
+              ballVx = dir * 8.6 + (Math.random() - 0.5) * 3;
+              ballVy = -6.2 + (Math.random() - 0.5) * 4;
+              score += 1;
+              scorePill.textContent = `النقاط: ${score}`;
+              setAnim('kick', 850, `شوووت! (${score})`);
+            }
+          } else if (animState === 'seek' && targetX !== null && targetY !== null) {
+            const dx = targetX - posX;
+            const dy = targetY - posY;
+            const dist = Math.hypot(dx, dy);
+            const speed = 5.5;
+            if (dist <= speed) {
+              posX = targetX;
+              posY = targetY;
+              targetX = null;
+              targetY = null;
+              setAnim('wave', 1000, 'وصلت!');
+            } else {
+              posX += (dx / dist) * speed;
+              posY += (dy / dist) * speed;
+              facingDir = dx >= 0 ? 1 : -1;
+              movingLegs = true;
+            }
+          } else if (animState === 'run' || tagMode) {
+            const mult = tagMode ? 1.55 : 1.15;
+            posX += velX * mult;
+            posY += velY * mult;
+            if (posX <= b.minX) { posX = b.minX; velX = Math.abs(velX); }
+            if (posX >= b.maxX) { posX = b.maxX; velX = -Math.abs(velX); }
+            if (posY <= b.minY) { posY = b.minY; velY = Math.abs(velY); }
+            if (posY >= b.maxY) { posY = b.maxY; velY = -Math.abs(velY); }
+            facingDir = velX >= 0 ? 1 : -1;
+            movingLegs = true;
+          }
+        }
+
+        posX = Math.max(b.minX, Math.min(b.maxX, posX));
+        posY = Math.max(b.minY, Math.min(b.maxY, posY));
+
+        // تنعيم الموقع والارتداد المرني
+        renderX += (posX - renderX) * 0.28;
+        renderY += (posY - renderY) * 0.28;
+        squashX += (1 - squashX) * 0.16;
+        squashY += (1 - squashY) * 0.16;
+
+        let hopY = Math.sin(now * 0.0055) * 3.5;
+        let tilt = Math.sin(now * 0.0032) * 2.5;
+        let lArmX = 42, lArmY = 168;
+        let rArmX = 218, rArmY = 168;
+        let lLegX = 86, lLegY = 202;
+        let rLegX = 174, rLegY = 202;
+        let mouthD = 'M108 90 Q130 107 152 90';
+        let browL_D = 'M98 52 Q110 46 121 52';
+        let browR_D = 'M139 52 Q150 46 162 52';
+
+        if (draggingFelfel) {
+          hopY = -10 + Math.sin(now * 0.02) * 3;
+          tilt = Math.sin(now * 0.018) * 10;
+          lArmX = 32; lArmY = 132;
+          rArmX = 228; rArmY = 132;
+          lLegY = 188; rLegY = 194;
+          mouthD = 'M112 92 Q130 106 148 92';
+        } else if (movingLegs) {
+          const stride = Math.sin(now * 0.024);
+          lLegX = 86 + stride * 20;
+          lLegY = 202 - Math.max(0, stride) * 8;
+          rLegX = 174 - stride * 20;
+          rLegY = 202 - Math.max(0, -stride) * 8;
+          lArmX = 42 - stride * 22;
+          lArmY = 168 + stride * 12;
+          rArmX = 218 + stride * 22;
+          rArmY = 168 - stride * 12;
+          hopY = Math.abs(stride) * -9;
+          tilt = facingDir * 8;
+        } else if (animState === 'kick') {
+          rLegX = 216;
+          rLegY = 176;
+          lArmX = 34; lArmY = 134;
+          rArmX = 224; rArmY = 190;
+          tilt = facingDir * -10;
+          mouthD = 'M110 89 Q130 109 150 89';
+        } else if (animState === 'talk') {
+          const open = 5 + Math.abs(Math.sin(now * 0.02)) * 10;
+          mouthD = `M110 90 Q130 ${90 + open} 150 90`;
+          rArmX = 224;
+          rArmY = 144 + Math.sin(now * 0.016) * 12;
+        } else if (animState === 'wave') {
+          rArmX = 228;
+          rArmY = 114 + Math.sin(now * 0.026) * 18;
+          tilt = -4;
+          mouthD = 'M106 89 Q130 109 154 89';
+        } else if (animState === 'punch') {
+          const jab = Math.sin(now * 0.028) * 42;
+          rArmX = 176 - jab;
+          rArmY = 152;
+          lArmX = 76 + jab * 0.45;
+          browL_D = 'M98 48 L121 55';
+          browR_D = 'M162 48 L139 55';
+          mouthD = 'M114 94 Q130 88 146 94';
+        } else if (animState === 'jump') {
+          hopY = Math.abs(Math.sin(now * 0.012)) * -32;
+          lArmX = 36; lArmY = 124;
+          rArmX = 224; rArmY = 124;
+          lLegX = 76; rLegX = 184;
+          mouthD = 'M110 88 Q130 110 150 88';
+        } else if (animState === 'dance') {
+          const beat = Math.sin(now * 0.017);
+          lLegX = 86 + beat * 14;
+          rLegX = 174 - beat * 14;
+          lArmX = 38; lArmY = 136 + beat * 18;
+          rArmX = 222; rArmY = 136 - beat * 18;
+          tilt = beat * 10;
+          hopY = Math.abs(beat) * -9;
+          mouthD = 'M106 89 Q130 108 154 89';
+        } else if (animState === 'think') {
+          rArmX = 166;
+          rArmY = 104;
+          tilt = 6;
+          browL_D = 'M98 53 Q110 49 121 53';
+          browR_D = 'M139 47 Q150 43 162 47';
+          mouthD = 'M116 95 Q128 91 140 96';
+        }
+
+        ballEl.style.transform = `translate3d(${ballX.toFixed(1)}px, ${ballY.toFixed(1)}px, 0) rotate(${ballAngle.toFixed(1)}deg)`;
+        roaming.style.transform = `translate3d(${renderX.toFixed(1)}px, ${(renderY + hopY).toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg) scale(${squashX.toFixed(3)}, ${squashY.toFixed(3)})`;
+        sprite.style.transform = facingDir < 0 ? 'scaleX(-1)' : 'scaleX(1)';
+
+        const shadowScale = Math.max(0.55, 1 + hopY * 0.012);
+        fShadow.setAttribute('transform', `translate(130, 208) scale(${shadowScale.toFixed(2)}) translate(-130, -208)`);
+
+        fBody.setAttribute('transform', `translate(0, ${(hopY * 0.25).toFixed(1)})`);
+        fHead.setAttribute('transform', `translate(0, ${(hopY * 0.32).toFixed(1)}) rotate(${(tilt * 0.45).toFixed(1)} 130 76)`);
+
+        fArmL.setAttribute('d', `M90 124 C58 128, 38 146, ${lArmX.toFixed(1)} ${(lArmY - 2).toFixed(1)}`);
+        fGloveLGroup.setAttribute('transform', `translate(${lArmX.toFixed(1)}, ${lArmY.toFixed(1)})`);
+
+        fArmR.setAttribute('d', `M170 124 C202 128, 222 146, ${rArmX.toFixed(1)} ${(rArmY - 2).toFixed(1)}`);
+        fGloveRGroup.setAttribute('transform', `translate(${rArmX.toFixed(1)}, ${rArmY.toFixed(1)})`);
+
+        fLegL.setAttribute('d', `M108 158 C104 176, 94 190, ${lLegX.toFixed(1)} ${lLegY.toFixed(1)}`);
+        fShoeLGroup.setAttribute('transform', `translate(${(lLegX - 6).toFixed(1)}, ${(lLegY + 2).toFixed(1)})`);
+
+        fLegR.setAttribute('d', `M152 158 C156 176, 166 190, ${rLegX.toFixed(1)} ${rLegY.toFixed(1)}`);
+        fShoeRGroup.setAttribute('transform', `translate(${(rLegX + 6).toFixed(1)}, ${(rLegY + 2).toFixed(1)})`);
+
+        const lookX = Math.cos(now * 0.0025) * 3;
+        fPupilL.setAttribute('cx', (113 + lookX).toFixed(1));
+        fPupilR.setAttribute('cx', (149 + lookX).toFixed(1));
+        fBrowL.setAttribute('d', browL_D);
+        fBrowR.setAttribute('d', browR_D);
+        fMouth.setAttribute('d', mouthD);
+
+        const ry = now < blinkEnd ? '1.5' : '15';
+        fEyeL.setAttribute('ry', ry);
+        fEyeR.setAttribute('ry', ry);
+
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(() => {
+        const b = getBounds();
+        posX = Math.min(b.maxX, 24);
+        posY = b.maxY;
+        renderX = posX;
+        renderY = posY;
+        ballX = Math.min(b.arenaW - 60, 170);
+        ballY = Math.min(b.arenaH - 60, b.maxY + 45);
+        requestAnimationFrame(loop);
+      });
+
+      document.querySelectorAll('.act-btn[data-anim]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!state.felfelVisible) return;
+          const name = btn.getAttribute('data-anim');
+          const labels = {
+            wave: 'أهلاً أهلاً!',
+            punch: 'بووووم!',
+            run: 'يلا جري!',
+            jump: 'هوووب!',
+            dance: 'رقص كلاسيك!',
+            think: 'اممم...'
+          };
+          setAnim(name, 2000, labels[name] || '');
+        });
+      });
+
+      const tagBtn = document.getElementById('tagGameBtn');
+      tagBtn.addEventListener('click', () => {
+        if (!state.felfelVisible) return;
+        tagMode = !tagMode;
+        tagBtn.classList.toggle('active', tagMode);
+        if (tagMode) {
+          setAnim('run', 0, 'امسكني!');
+        } else {
+          setAnim('idle', 1400, 'تمام!');
+        }
+      });
+
+      // القائمة والتنقل
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('backdrop');
+      function openDrawer() {
+        sidebar.classList.add('open');
+        backdrop.classList.add('open');
+      }
+      function closeDrawer() {
+        sidebar.classList.remove('open');
+        backdrop.classList.remove('open');
+      }
+      document.getElementById('openMenuBtn').addEventListener('click', openDrawer);
+      document.getElementById('closeMenuBtn').addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+
+      function showPanel(panelId) {
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-panel') === panelId);
+        });
+        document.querySelectorAll('.panel').forEach((p) => {
+          p.classList.toggle('active', p.id === panelId);
+        });
+        closeDrawer();
+        if (panelId === 'memoryPanel') renderMemories();
+        if (panelId === 'studioPanel') renderImages();
+      }
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => showPanel(btn.getAttribute('data-panel')));
+      });
+
+      // التعرف على الأكواد داخل الرسائل + نسخ + معاينة HTML
+      function parseSegments(rawText) {
+        const text = String(rawText || '');
+        const regex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+        const segments = [];
+        let lastIndex = 0;
+        let match;
+
+        while ((match = regex.exec(text)) !== null) {
+          if (match.index > lastIndex) {
+            segments.push({ type: 'text', content: text.slice(lastIndex, match.index) });
+          }
+          segments.push({
+            type: 'code',
+            lang: (match[1] || 'code').toLowerCase(),
+            content: match[2]
+          });
+          lastIndex = regex.index + match[0].length;
+        }
+        if (lastIndex < text.length) {
+          segments.push({ type: 'text', content: text.slice(lastIndex) });
+        }
+        return segments;
+      }
+
+      function buildMessageElement(msg) {
+        const row = document.createElement('div');
+        row.className = 'msg-row ' + msg.role;
+        const segments = parseSegments(msg.text);
+
+        segments.forEach((seg) => {
+          if (seg.type === 'text') {
+            const trimmed = seg.content.trim();
+            if (!trimmed) return;
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'msg-bubble';
+            bubbleDiv.innerHTML = esc(seg.content).replace(/\n/g, '<br />');
+            row.appendChild(bubbleDiv);
+          } else {
+            const box = document.createElement('div');
+            box.className = 'code-box';
+
+            const header = document.createElement('div');
+            header.className = 'code-header';
+
+            const langSpan = document.createElement('span');
+            langSpan.textContent = seg.lang;
+
+            const actions = document.createElement('div');
+            actions.className = 'row-gap';
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'mini-btn';
+            copyBtn.textContent = 'نسخ الكود';
+            copyBtn.addEventListener('click', async () => {
+              try {
+                await navigator.clipboard.writeText(seg.content);
+                copyBtn.textContent = 'تم النسخ';
+                setTimeout(() => { copyBtn.textContent = 'نسخ الكود'; }, 1400);
+              } catch (_) {}
+            });
+            actions.appendChild(copyBtn);
+
+            const canPreview =
+              seg.lang === 'html' ||
+              seg.lang === 'htm' ||
+              seg.content.includes('<html') ||
+              seg.content.includes('<!DOCTYPE') ||
+              seg.content.includes('<body') ||
+              seg.content.includes('<div');
+
+            let frame = null;
+            if (canPreview) {
+              const prevBtn = document.createElement('button');
+              prevBtn.type = 'button';
+              prevBtn.className = 'mini-btn';
+              prevBtn.textContent = 'معاينة HTML';
+              prevBtn.addEventListener('click', () => {
+                if (!frame) {
+                  frame = document.createElement('iframe');
+                  frame.className = 'preview-frame';
+                  frame.sandbox = 'allow-scripts';
+                  frame.srcdoc = seg.content;
+                  box.appendChild(frame);
+                  prevBtn.textContent = 'إخفاء المعاينة';
+                } else {
+                  frame.remove();
+                  frame = null;
+                  prevBtn.textContent = 'معاينة HTML';
+                }
+              });
+              actions.appendChild(prevBtn);
+            }
+
+            header.appendChild(langSpan);
+            header.appendChild(actions);
+
+            const pre = document.createElement('pre');
+            pre.className = 'code-body';
+            pre.textContent = seg.content;
+
+            box.appendChild(header);
+            box.appendChild(pre);
+            row.appendChild(box);
+          }
+        });
+
+        return row;
+      }
+
+      // المحادثات
+      function currentConv() {
+        return state.conversations.find((c) => c.id === state.activeId) || state.conversations[0];
+      }
+
+      function renderConvs() {
+        const q = (document.getElementById('convSearch').value || '').trim().toLowerCase();
+        const box = document.getElementById('convList');
+        box.innerHTML = '';
+        state.conversations.forEach((c) => {
+          if (q && !c.title.toLowerCase().includes(q)) return;
+          const item = document.createElement('div');
+          item.className = 'conv-item' + (c.id === state.activeId ? ' active' : '');
+          item.innerHTML = '<span class="conv-title">' + esc(c.title) + '</span>';
+          item.addEventListener('click', () => {
+            state.activeId = c.id;
+            persist();
+            renderConvs();
+            renderChat();
+            closeDrawer();
+          });
+          box.appendChild(item);
+        });
+      }
+
+      function renderChat() {
+        const conv = currentConv();
+        feed.innerHTML = '';
+        conv.messages.forEach((m) => {
+          feed.appendChild(buildMessageElement(m));
+        });
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      document.getElementById('newChatBtn').addEventListener('click', () => {
+        const id = 'c-' + Date.now();
+        state.conversations.unshift({ id, title: 'محادثة جديدة', messages: [] });
+        state.activeId = id;
+        persist();
+        renderConvs();
+        renderChat();
+        closeDrawer();
+      });
+
+      document.getElementById('convSearch').addEventListener('input', renderConvs);
+
+      function buildSystemPrompt() {
+        const memText = state.memories.slice(0, 8).map((x) => '- ' + x).join('\n');
+        const userPart = state.userName ? `اسم المستخدم: ${state.userName}.` : '';
+        return [
+          'أنت شخصية كرتونية مرحة اسمها فلفل، تتكلم باللهجة المصرية بطبيعية وحيوية.',
+          'عند سؤالك عن اسمك أو هويتك: أنت فلفل.',
+          'عند سؤالك عن صانعك: صانعك هو احمد بلال.',
+          'عند كتابة أكواد برمجية، ضعها دائمًا داخل بلوك كود واضح مع اسم اللغة مثل ```html أو ```js أو ```python.',
+          userPart,
+          memText ? ('ذاكرة محفوظة:\n' + memText) : ''
+        ].filter(Boolean).join('\n');
+      }
+
+      function quickPersonaReply(userText) {
+        const t = userText.replace(/\s+/g, ' ').trim().toLowerCase();
+        const who = t === 'اسمك ايه' || t === 'اسمك إيه' || t === 'مين انت' || t === 'مين أنت' || t === 'انت مين' || t === 'أنت مين';
+        const maker = t === 'مين صنعك' || t === 'مين عملك' || t.includes('صنعك مين') || t.includes('عملك مين');
+        if (who && maker) return 'أنا فلفل، واللي صنعني احمد بلال.';
+        if (who) return 'أنا فلفل!';
+        if (maker) return 'اللي صنعني احمد بلال.';
+        return null;
+      }
+
+      function speakText(txt) {
+        if (!('speechSynthesis' in window) || !txt) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(txt);
+          u.lang = 'ar-EG';
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+
+      async function callModelChat(historyMessages, systemPrompt) {
+        const key = (API_CONFIG.chatApiKey || '').trim();
+        const model = (API_CONFIG.chatModel || 'gemini-3.5-flash-lite').trim().replace(/^models\//, '');
+        if (!key) {
+          throw new Error('ضع مفتاح المحادثة داخل API_CONFIG.chatApiKey في الكود.');
+        }
+
+        const contents = historyMessages.map((m) => ({
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: m.text }]
+        }));
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || ('خطأ في الاتصال: ' + res.status));
+        }
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        return parts.map((p) => p.text || '').join('') || 'لم يصل نص في الرد.';
+      }
+
+      document.getElementById('chatForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('msgInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const conv = currentConv();
+        if (conv.messages.length === 0) conv.title = text.slice(0, 32);
+        conv.messages.push({ role: 'user', text });
+
+        const instant = quickPersonaReply(text);
+        if (instant) {
+          conv.messages.push({ role: 'assistant', text: instant });
+          input.value = '';
+          persist();
+          renderConvs();
+          renderChat();
+          setAnim('wave', 2000, instant);
+          speakText(instant);
+          return;
+        }
+
+        const botMsg = { role: 'assistant', text: 'فلفل بيفكر...' };
+        conv.messages.push(botMsg);
+        input.value = '';
+        setAnim('think', 2400, 'بفكر...');
+        persist();
+        renderConvs();
+        renderChat();
+
+        try {
+          const reply = await callModelChat(conv.messages.slice(0, -1).slice(-14), buildSystemPrompt());
+          botMsg.text = reply;
+          // لا نضع الرد الطويل أو الكود في فقاعة الكلام
+          setAnim('talk', 2200, reply.length <= 55 && !reply.includes('```') ? reply : '');
+          speakText(reply.replace(/```[\s\S]*?```/g, 'تم إرسال الكود').slice(0, 200));
+        } catch (err) {
+          botMsg.text = 'تعذر إتمام الرد: ' + (err?.message || 'خطأ شبكة');
+          setAnim('idle', 1600, 'مشكلة في الرد');
+        } finally {
+          persist();
+          renderChat();
+        }
+      });
+
+      document.getElementById('speakBtn').addEventListener('click', () => {
+        const last = [...currentConv().messages].reverse().find((m) => m.role === 'assistant');
+        if (last) {
+          setAnim('talk', 2000, last.text.length <= 55 && !last.text.includes('```') ? last.text : '');
+          speakText(last.text.replace(/```[\s\S]*?```/g, 'كود برمجي').slice(0, 200));
+        }
+      });
+
+      // الصور (يدعم Hugging Face Inference أو Gemini)
+      function renderImages() {
+        const g = document.getElementById('imgGallery');
+        g.innerHTML = '';
+        state.images.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'img-card';
+          card.innerHTML = '<img src="' + item.src + '" alt="' + esc(item.prompt) + '" /><div class="muted">' + esc(item.prompt) + '</div>';
+          g.appendChild(card);
+        });
+      }
+
+      async function generateImage(prompt) {
+        const provider = (API_CONFIG.imageProvider || 'huggingface').toLowerCase();
+        const key = (API_CONFIG.imageApiKey || API_CONFIG.chatApiKey || '').trim();
+        const model = (API_CONFIG.imageModel || 'black-forest-labs/FLUX.1-dev').trim().replace(/^models\//, '');
+        if (!key) throw new Error('ضع مفتاح الصور داخل API_CONFIG.imageApiKey في الكود.');
+
+        if (provider === 'huggingface') {
+          const base = (API_CONFIG.imageEndpoint || 'https://router.huggingface.co/hf-inference/models/').replace(/\/?$/, '/');
+          const res = await fetch(base + encodeURIComponent(model), {
+            method: 'POST',
+            headers: {
+              Authorization: 'Bearer ' + key,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ inputs: prompt })
+          });
+          if (!res.ok) {
+            const errTxt = await res.text();
+            throw new Error(errTxt || ('خطأ من مزود الصور: ' + res.status));
+          }
+          const blob = await res.blob();
+          return await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+        }
+
+        const genUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+        const genRes = await fetch(genUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseModalities: ['IMAGE'] }
+          })
+        });
+        const genData = await genRes.json();
+        const parts = genData?.candidates?.[0]?.content?.parts || [];
+        const inlineImg = parts.find((p) => p.inlineData && p.inlineData.data);
+        if (genRes.ok && inlineImg) {
+          return `data:${inlineImg.inlineData.mimeType || 'image/png'};base64,${inlineImg.inlineData.data}`;
+        }
+        throw new Error(genData?.error?.message || 'تعذر توليد الصورة.');
+      }
+
+      document.getElementById('imgForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const st = document.getElementById('imgStatus');
+        const promptEl = document.getElementById('imgPrompt');
+        const prompt = promptEl.value.trim();
+        if (!prompt) return;
+        st.textContent = 'جاري توليد الصورة...';
+        try {
+          const src = await generateImage(prompt);
+          state.images.unshift({ prompt, src });
+          promptEl.value = '';
+          st.textContent = 'تم توليد الصورة!';
+          persist();
+          renderImages();
+        } catch (err) {
+          st.textContent = 'مشكلة في توليد الصورة: ' + (err?.message || 'خطأ');
+        }
+      });
+
+      // الذاكرة
+      function renderMemories() {
+        const box = document.getElementById('memList');
+        box.innerHTML = '';
+        if (state.memories.length === 0) {
+          box.innerHTML = '<div class="muted">لا توجد عناصر محفوظة بعد.</div>';
+          return;
+        }
+        state.memories.forEach((m, idx) => {
+          const row = document.createElement('div');
+          row.className = 'mem-item';
+          row.innerHTML = '<span>' + esc(m) + '</span><button type="button" class="mini-btn">حذف</button>';
+          row.querySelector('button').addEventListener('click', () => {
+            state.memories.splice(idx, 1);
+            persist();
+            renderMemories();
+          });
+          box.appendChild(row);
+        });
+      }
+
+      document.getElementById('memForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('memInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        state.memories.unshift(val);
+        inp.value = '';
+        persist();
+        renderMemories();
+      });
+
+      // المختبر
+      document.getElementById('runJsBtn').addEventListener('click', () => {
+        const out = document.getElementById('jsOutput');
+        const code = document.getElementById('jsInput').value;
+        const logs = [];
+        const fakeConsole = { log: (...args) => logs.push(args.join(' ')) };
+        try {
+          const fn = new Function('console', code);
+          fn(fakeConsole);
+          out.textContent = logs.join('\n') || 'تم التنفيذ بنجاح.';
+        } catch (err) {
+          out.textContent = 'خطأ: ' + (err?.message || '');
+        }
+      });
+
+      persist();
+      renderConvs();
+      renderChat();
+    })();
+  </script>
+</body>
+</html>
